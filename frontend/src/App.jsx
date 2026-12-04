@@ -1,219 +1,175 @@
 
-import { useState } from 'react';
-import './App.css';
+import { useEffect, useState } from "react";
+import Ingredients from "./components/Ingredients";   
+import FoodItems from "./components/FoodItems";
+import Recipes from "./components/Recipes";
+import FoodPreparation from "./components/FoodPreparation";
+
+import "./App.css";
 
 function App() {
-  const [activePage, setActivePage] = useState('Dashboard');
+  const [dashboard, setDashboard] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [activePage, setActivePage] = useState("Dashboard");
+
+  useEffect(() => {
+    fetch("http://localhost:5000/api/dashboard")
+      .then((response) => {
+        if (!response.ok) throw new Error("Failed to load dashboard.");
+        return response.json();
+      })
+      .then((data) => {
+        setDashboard(data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError(err.message);
+        setLoading(false);
+      });
+  }, []);
+
+  const formatMoney = (amount) =>
+    Number(amount || 0).toLocaleString("en-PH", {
+      style: "currency",
+      currency: "PHP",
+    });
 
   const menuItems = [
-    { name: 'Dashboard', icon: '▦' },
-    { name: 'Food Management', icon: '🍽' },
-    { name: 'Ingredients', icon: '🥬' },
-    { name: 'Recipes', icon: '📖' },
-    { name: 'Food Preparation', icon: '👨‍🍳' },
-    { name: 'Sales & Transactions', icon: '🧾' },
-    { name: 'Expenses', icon: '💰' },
-    { name: 'Reports', icon: '📊' },
-  ];
-
-  const transactions = [
-    { id: '#TRX-001', item: 'Pork Adobo', quantity: 2, total: 100, time: '09:15 AM', status: 'Completed' },
-    { id: '#TRX-002', item: 'Fried Chicken', quantity: 3, total: 135, time: '09:30 AM', status: 'Completed' },
-    { id: '#TRX-003', item: 'Sinigang', quantity: 1, total: 60, time: '10:05 AM', status: 'Completed' },
-    { id: '#TRX-004', item: 'Pork Adobo', quantity: 2, total: 100, time: '10:20 AM', status: 'Completed' },
+    "Dashboard",
+    "Food Items",
+    "Ingredients",
+    "Recipes",
+    "Food Preparation",
+    "Sales",
+    "Expenses",
+    "Reports",
   ];
 
   return (
-    <div className="app-container">
-
+    <div className="app">
       <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-icon">K</div>
-          <div>
-            <h2>KusinaTrack</h2>
-            <span>Management System</span>
-          </div>
-        </div>
+        <h2 className="logo">KusinaTrack</h2>
+        <p className="menu-label">MAIN MENU</p>
 
-        <div className="menu-label">MAIN MENU</div>
-
-        <nav className="sidebar-menu">
+        <nav>
           {menuItems.map((item) => (
-            <button
-              key={item.name}
-              className={`menu-item ${activePage === item.name ? 'active' : ''}`}
-              onClick={() => setActivePage(item.name)}
+            <a
+              key={item}
+              href="#"
+              className={activePage === item ? "active" : ""}
+              onClick={(e) => {
+                e.preventDefault();
+                setActivePage(item);
+              }}
             >
-              <span className="menu-icon">{item.icon}</span>
-              {item.name}
-            </button>
+              {item}
+            </a>
           ))}
         </nav>
 
         <div className="sidebar-bottom">
-          <div className="admin-profile">
-            <div className="profile-avatar">A</div>
-            <div>
-              <strong>Administrator</strong>
-              <span>System Owner</span>
-            </div>
-          </div>
+          <p>Admin Account</p>
+          <small>Administrator</small>
         </div>
       </aside>
 
       <main className="main-content">
-
-        <header className="top-header">
-          <div>
-            <span className="breadcrumb">Pages / {activePage}</span>
-            <h1>{activePage}</h1>
-          </div>
-          <div className="header-right">
-            <span className="today-label">● Store Active</span>
-            <div className="header-avatar">A</div>
-          </div>
-        </header>
-
-        {activePage === 'Dashboard' ? (
+  {activePage === "Food Items" ? (
+  <FoodItems />
+) : activePage === "Ingredients" ? (
+  <Ingredients />
+) : activePage === "Recipes" ? (
+  <Recipes />
+  ) : activePage === "Food Preparation" ? (
+  <FoodPreparation />
+) : activePage === "Dashboard" ? (
           <>
-            <section className="welcome-section">
-              <div>
-                <h2>Welcome back, Administrator!</h2>
-                <p>Here's what's happening in your karinderya today.</p>
-              </div>
-              <div className="date-display">
-                📅 December 4, 2026
-              </div>
-            </section>
-
-            <section className="stats-grid">
-
-              <div className="stat-card">
-                <div className="stat-top">
-                  <span>Total Sales</span>
-                  <div className="stat-icon green">₱</div>
-                </div>
-                <h2>₱4,850.00</h2>
-                <span className="stat-description">Today's recorded sales</span>
-              </div>
-
-              <div className="stat-card">
-                <div className="stat-top">
-                  <span>Total Expenses</span>
-                  <div className="stat-icon orange">↗</div>
-                </div>
-                <h2>₱1,250.00</h2>
-                <span className="stat-description">Today's recorded expenses</span>
-              </div>
-
-              <div className="stat-card">
-                <div className="stat-top">
-                  <span>Food Stocks</span>
-                  <div className="stat-icon blue">▤</div>
-                </div>
-                <h2>85 <small>servings</small></h2>
-                <span className="stat-description">Available prepared food</span>
-              </div>
-
-              <div className="stat-card">
-                <div className="stat-top">
-                  <span>Estimated Net Profit</span>
-                  <div className="stat-icon purple">₱</div>
-                </div>
-                <h2>₱3,600.00</h2>
-                <span className="stat-description">Sales minus recorded expenses</span>
-              </div>
-
-            </section>
-
-            <section className="dashboard-grid">
-
-              <div className="content-card transactions-card">
-                <div className="card-header">
+            {loading ? (
+              <p>Loading dashboard...</p>
+            ) : error ? (
+              <p>Error: {error}</p>
+            ) : (
+              <>
+                <header className="topbar">
                   <div>
-                    <h3>Recent Transactions</h3>
-                    <p>Latest customer orders</p>
+                    <h2>Dashboard</h2>
+                    <p>Welcome back! Here's what's happening today.</p>
                   </div>
-                  <button className="view-button">View All →</button>
-                </div>
+                  <div className="admin-profile">Admin</div>
+                </header>
 
-                <div className="table-wrapper">
+                <section className="summary-cards">
+                  <div className="summary-card">
+                    <p>Total Sales</p>
+                    <h2>{formatMoney(dashboard.sales.total)}</h2>
+                    <span>Today's sales</span>
+                  </div>
+
+                  <div className="summary-card">
+                    <p>Total Expenses</p>
+                    <h2>{formatMoney(dashboard.expenses.total)}</h2>
+                    <span>Today's expenses</span>
+                  </div>
+
+                  <div className="summary-card">
+                    <p>Estimated Net Profit</p>
+                    <h2>{formatMoney(dashboard.estimated_net_profit.total)}</h2>
+                    <span>Today's profit</span>
+                  </div>
+
+                  <div className="summary-card">
+                    <p>Prepared Stock</p>
+                    <h2>{dashboard.inventory.total_prepared_stock}</h2>
+                    <span>Available servings</span>
+                  </div>
+                </section>
+
+                <section className="content-card">
+                  <div className="section-heading">
+                    <div>
+                      <h3>Food Inventory</h3>
+                      <p>Overview of your prepared food stocks</p>
+                    </div>
+                    <button onClick={() => setActivePage("Food Items")}>
+                      View All
+                    </button>
+                  </div>
+
                   <table>
                     <thead>
                       <tr>
-                        <th>Transaction ID</th>
-                        <th>Food Item</th>
-                        <th>Qty</th>
-                        <th>Total</th>
+                        <th>Food Name</th>
+                        <th>Price</th>
+                        <th>Prepared Stock</th>
                         <th>Status</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {transactions.map((transaction) => (
-                        <tr key={transaction.id}>
-                          <td>{transaction.id}</td>
-                          <td>{transaction.item}</td>
-                          <td>{transaction.quantity}</td>
-                          <td>₱{transaction.total.toFixed(2)}</td>
-                          <td><span className="status">{transaction.status}</span></td>
+                      {dashboard.inventory.food_stocks.map((food) => (
+                        <tr key={food.food_id}>
+                          <td>{food.food_name}</td>
+                          <td>{formatMoney(food.selling_price)}</td>
+                          <td>{food.prepared_stock} servings</td>
+                          <td>
+                            <span className="status">
+                              {food.is_available ? "Available" : "Unavailable"}
+                            </span>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
-                </div>
-              </div>
-
-              <div className="content-card stock-card">
-                <div className="card-header">
-                  <div>
-                    <h3>Low Stock Alerts</h3>
-                    <p>Items that need attention</p>
-                  </div>
-                </div>
-
-                <div className="stock-item">
-                  <div>
-                    <strong>Pork</strong>
-                    <span>Raw ingredient</span>
-                  </div>
-                  <span className="stock-warning">2 kg left</span>
-                </div>
-
-                <div className="stock-item">
-                  <div>
-                    <strong>Cooking Oil</strong>
-                    <span>Raw ingredient</span>
-                  </div>
-                  <span className="stock-warning">1 liter left</span>
-                </div>
-
-                <div className="stock-item">
-                  <div>
-                    <strong>Fried Chicken</strong>
-                    <span>Prepared food</span>
-                  </div>
-                  <span className="stock-warning">3 servings</span>
-                </div>
-
-                <button className="stock-button">
-                  Manage Inventory →
-                </button>
-              </div>
-
-            </section>
-
-            <footer className="dashboard-footer">
-              © 2026 KusinaTrack. All rights reserved.
-            </footer>
+                </section>
+              </>
+            )}
           </>
         ) : (
-          <section className="placeholder-page">
-            <div className="placeholder-icon">⚙</div>
+          <section className="content-card">
             <h2>{activePage}</h2>
-            <p>This module will be developed in the next stages of KusinaTrack.</p>
+            <p>This section will be developed next.</p>
           </section>
         )}
-
       </main>
     </div>
   );
