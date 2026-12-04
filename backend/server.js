@@ -6,6 +6,11 @@ require("dotenv").config();
 
 const foodRoutes = require("./routes/foodRoutes");
 const ingredientRoutes = require("./routes/ingredientRoutes");
+const recipeRoutes = require("./routes/recipeRoutes");
+const preparationRoutes = require("./routes/preparationRoutes");
+const salesRoutes = require("./routes/salesRoutes");
+const expenseRoutes = require("./routes/expenseRoutes");
+const dashboardRoutes = require("./routes/dashboardRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -15,6 +20,11 @@ app.use(express.json());
 
 app.use("/api/foods", foodRoutes);
 app.use("/api/ingredients", ingredientRoutes);
+app.use("/api/recipes", recipeRoutes);
+app.use("/api/preparations", preparationRoutes);
+app.use("/api/sales", salesRoutes);
+app.use("/api/expenses", expenseRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 
 app.get("/", (req, res) => {
     res.json({
