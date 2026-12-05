@@ -1,5 +1,7 @@
 
-const API = "https://YOUR-ACTUAL-BACKEND.up.railway.app/api";
+const API =
+    import.meta.env.VITE_API_URL ||
+    "https://kusinatrack-production.up.railway.app/api";
 
 export async function apiRequest(endpoint, options = {}) {
     const token = localStorage.getItem("kusinatrack_token");
@@ -23,7 +25,10 @@ export async function apiRequest(endpoint, options = {}) {
     if (response.status === 401) {
         localStorage.removeItem("kusinatrack_token");
         localStorage.removeItem("kusinatrack_admin");
-        window.dispatchEvent(new Event("kusinatrack-session-expired"));
+
+        window.dispatchEvent(
+            new Event("kusinatrack-session-expired")
+        );
     }
 
     if (!response.ok) {
