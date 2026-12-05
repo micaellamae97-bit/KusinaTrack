@@ -1,5 +1,17 @@
 
 import { useEffect, useState } from "react";
+import { apiRequest } from "../utils/api";
+
+const FOOD_CATEGORIES = [
+  "Main Dish",
+  "Appetizer",
+  "Dessert",
+  "Snack",
+  "Beverage",
+  "Soup",
+  "Side Dish",
+  "Others",
+];
 
 function FoodItems() {
   const [foods, setFoods] = useState([]);
@@ -20,7 +32,6 @@ function FoodItems() {
 
   useEffect(() => {
     if (!toast) return;
-
     const timer = setTimeout(() => setToast(null), 3000);
     return () => clearTimeout(timer);
   }, [toast]);
@@ -31,13 +42,7 @@ function FoodItems() {
 
   const fetchFoods = async () => {
     try {
-      const response = await fetch("http://localhost:5000/api/foods");
-
-      if (!response.ok) {
-        throw new Error("Failed to load food items.");
-      }
-
-      const data = await response.json();
+      const data = await apiRequest("/foods");
       setFoods(data);
     } catch (error) {
       showToast(error.message, "error");
@@ -46,27 +51,19 @@ function FoodItems() {
     }
   };
 
-  // ADD FOOD ITEM
   const addFood = async (e) => {
     e.preventDefault();
 
     try {
-      const response = await fetch("http://localhost:5000/api/foods", {
+      await apiRequest("/foods", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           food_name: foodName.trim(),
-          category: category.trim(),
+          category: category,
           selling_price: Number(price),
           prepared_stock: Number(stock),
         }),
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to add food item.");
-      }
 
       setFoodName("");
       setCategory("");
@@ -80,7 +77,6 @@ function FoodItems() {
     }
   };
 
-  // OPEN EDIT MODAL
   const openEditModal = (food) => {
     setEditingFood({
       ...food,
@@ -88,7 +84,6 @@ function FoodItems() {
     });
   };
 
-  // UPDATE FOOD ITEM
   const updateFood = async (e) => {
     e.preventDefault();
 
@@ -106,26 +101,16 @@ function FoodItems() {
     }
 
     try {
-      const response = await fetch(
-        `http://localhost:5000/api/foods/${editingFood.food_id}`,
-        {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            food_name: editingFood.food_name.trim(),
-            category: editingFood.category.trim(),
-            selling_price: Number(editingFood.selling_price),
-            prepared_stock: Number(editingFood.prepared_stock),
-            is_available: Number(editingFood.is_available),
-          }),
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to update food item.");
-      }
+      await apiRequest(`/foods/${editingFood.food_id}`, {
+        method: "PUT",
+        body: JSON.stringify({
+          food_name: editingFood.food_name.trim(),
+          category: editingFood.category.trim(),
+          selling_price: Number(editingFood.selling_price),
+          prepared_stock: Number(editingFood.prepared_stock),
+          is_available: Number(editingFood.is_available),
+        }),
+      });
 
       setEditingFood(null);
       await fetchFoods();
@@ -135,21 +120,13 @@ function FoodItems() {
     }
   };
 
-  // DELETE FOOD ITEM
   const deleteFood = async () => {
     if (!deleteTarget) return;
 
     try {
-      const response = await fetch(
-        `http://localhost:5000/api/foods/${deleteTarget.food_id}`,
-        { method: "DELETE" }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to delete food item.");
-      }
+      await apiRequest(`/foods/${deleteTarget.food_id}`, {
+        method: "DELETE",
+      });
 
       setDeleteTarget(null);
       await fetchFoods();
@@ -164,7 +141,6 @@ function FoodItems() {
 
   return (
     <div className="food-page">
-
       {toast && (
         <div className={`toast-message ${toast.type}`}>
           <span className="toast-icon">
@@ -182,7 +158,6 @@ function FoodItems() {
         <p>Manage your karinderya food products.</p>
       </div>
 
-      {/* ADD FOOD FORM */}
       <form className="food-form" onSubmit={addFood}>
         <h3>Add New Food Item</h3>
 
@@ -195,13 +170,21 @@ function FoodItems() {
             required
           />
 
-          <input
-            type="text"
-            placeholder="Category"
+          <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             required
-          />
+          >
+            <option value="" disabled>
+              Select Category
+            </option>
+
+            {FOOD_CATEGORIES.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
 
           <input
             type="number"
@@ -227,7 +210,6 @@ function FoodItems() {
         <button type="submit">Add Food Item</button>
       </form>
 
-      {/* FOOD INVENTORY TABLE */}
       <div className="content-card">
         <h3>Food Inventory</h3>
 
@@ -251,9 +233,7 @@ function FoodItems() {
                 <tr key={food.food_id}>
                   <td>{food.food_name}</td>
                   <td>{food.category}</td>
-                  <td>
-                    ₱{Number(food.selling_price).toFixed(2)}
-                  </td>
+                  <td>₱{Number(food.selling_price).toFixed(2)}</td>
                   <td>{food.prepared_stock}</td>
                   <td>
                     <span
@@ -288,7 +268,6 @@ function FoodItems() {
         )}
       </div>
 
-      {/* EDIT FOOD MODAL */}
       {editingFood && (
         <div
           className="modal-overlay"
@@ -328,8 +307,7 @@ function FoodItems() {
               />
 
               <label>Category</label>
-              <input
-                type="text"
+              <select
                 value={editingFood.category || ""}
                 onChange={(e) =>
                   setEditingFood({
@@ -338,7 +316,24 @@ function FoodItems() {
                   })
                 }
                 required
-              />
+              >
+                <option value="" disabled>
+                  Select Category
+                </option>
+
+                {!FOOD_CATEGORIES.includes(editingFood.category) &&
+                  editingFood.category && (
+                    <option value={editingFood.category}>
+                      {editingFood.category}
+                    </option>
+                  )}
+
+                {FOOD_CATEGORIES.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
 
               <label>Selling Price</label>
               <input
@@ -402,7 +397,6 @@ function FoodItems() {
         </div>
       )}
 
-      {/* DELETE CONFIRMATION MODAL */}
       {deleteTarget && (
         <div
           className="modal-overlay"
@@ -440,7 +434,6 @@ function FoodItems() {
           </div>
         </div>
       )}
-
     </div>
   );
 }

@@ -1,7 +1,6 @@
 
 import { useEffect, useState } from "react";
-
-const API = "http://localhost:5000/api";
+import { apiRequest } from "../utils/api";
 
 function FoodPreparation() {
   const [foods, setFoods] = useState([]);
@@ -28,22 +27,11 @@ function FoodPreparation() {
     setToast({ message, type });
   };
 
-  const request = async (url, options = {}) => {
-    const response = await fetch(`${API}${url}`, options);
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || "Something went wrong.");
-    }
-
-    return data;
-  };
-
   const loadData = async () => {
     try {
       const [foodData, preparationData] = await Promise.all([
-        request("/foods"),
-        request("/preparations"),
+        apiRequest("/foods"),
+        apiRequest("/preparations"),
       ]);
 
       setFoods(foodData);
@@ -58,7 +46,11 @@ function FoodPreparation() {
   const prepareFood = async (e) => {
     e.preventDefault();
 
-    if (!foodId || !Number.isInteger(Number(servings)) || Number(servings) <= 0) {
+    if (
+      !foodId ||
+      !Number.isInteger(Number(servings)) ||
+      Number(servings) <= 0
+    ) {
       showToast("Please select a food and enter valid servings.", "error");
       return;
     }
@@ -70,9 +62,8 @@ function FoodPreparation() {
     setSubmitting(true);
 
     try {
-      const data = await request("/preparations", {
+      const data = await apiRequest("/preparations", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           food_id: Number(foodId),
           servings_prepared: Number(servings),
@@ -125,7 +116,6 @@ function FoodPreparation() {
         <p>Record prepared food and automatically deduct ingredients.</p>
       </div>
 
-      {/* PREPARATION FORM */}
       <form className="food-form" onSubmit={prepareFood}>
         <h3>Record New Food Preparation</h3>
 
@@ -166,7 +156,6 @@ function FoodPreparation() {
         </button>
       </form>
 
-      {/* PREPARATION HISTORY */}
       <div className="content-card">
         <h3>Preparation History</h3>
 
@@ -201,7 +190,6 @@ function FoodPreparation() {
         )}
       </div>
 
-      {/* CONFIRMATION MODAL */}
       {confirmation && (
         <div
           className="modal-overlay"
