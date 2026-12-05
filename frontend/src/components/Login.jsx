@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 
-const API = "http://"https://kusinatrack-production.up.railway.app"/api";
+const API = "https://kusinatrack-production.up.railway.app";
 
 function Login({ onLogin }) {
     const [username, setUsername] = useState("");
