@@ -1,4 +1,5 @@
-const API = "http://localhost:5000/api";
+
+const API = "https://YOUR-ACTUAL-BACKEND.up.railway.app/api";
 
 export async function apiRequest(endpoint, options = {}) {
     const token = localStorage.getItem("kusinatrack_token");
