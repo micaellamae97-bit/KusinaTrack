@@ -3,17 +3,30 @@ const express = require("express");
 const router = express.Router();
 const db = require("../config/db");
 
-// GET all sales
+
+// GET all sales with food item names
 router.get("/", async (req, res) => {
     try {
         const [sales] = await db.query(
             `SELECT
-                sale_id,
-                total_amount,
-                payment_method,
-                sale_date
-            FROM sales
-            ORDER BY sale_id DESC`
+                s.sale_id,
+                s.total_amount,
+                s.payment_method,
+                s.sale_date,
+                GROUP_CONCAT(
+                    CONCAT(f.food_name, ' (x', si.quantity, ')')
+                    ORDER BY f.food_name
+                    SEPARATOR ', '
+                ) AS food_items
+            FROM sales s
+            LEFT JOIN sale_items si ON s.sale_id = si.sale_id
+            LEFT JOIN food_items f ON si.food_id = f.food_id
+            GROUP BY
+                s.sale_id,
+                s.total_amount,
+                s.payment_method,
+                s.sale_date
+            ORDER BY s.sale_id DESC`
         );
 
         res.status(200).json(sales);
@@ -26,6 +39,7 @@ router.get("/", async (req, res) => {
         });
     }
 });
+
 
 // GET sale details
 router.get("/:id", async (req, res) => {

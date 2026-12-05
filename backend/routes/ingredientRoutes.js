@@ -1,3 +1,4 @@
+
 const express = require("express");
 const router = express.Router();
 const db = require("../config/db");
@@ -10,10 +11,8 @@ router.get("/", async (req, res) => {
         );
 
         res.status(200).json(ingredients);
-
     } catch (error) {
         console.error("Get ingredients error:", error.message);
-
         res.status(500).json({
             message: "Failed to retrieve ingredients."
         });
@@ -72,12 +71,84 @@ router.post("/", async (req, res) => {
             message: "Ingredient added successfully!",
             ingredient_id: result.insertId
         });
-
     } catch (error) {
         console.error("Add ingredient error:", error.message);
-
         res.status(500).json({
             message: "Failed to add ingredient."
+        });
+    }
+});
+
+// RESTOCK ingredient
+router.post("/:id/restock", async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { quantity } = req.body;
+
+        if (
+            quantity === undefined ||
+            quantity === null ||
+            quantity === "" ||
+            !Number.isFinite(Number(quantity)) ||
+            Number(quantity) <= 0
+        ) {
+            return res.status(400).json({
+                message: "Restock quantity must be greater than zero."
+            });
+        }
+
+        const connection = await db.getConnection();
+
+        try {
+            await connection.beginTransaction();
+
+            const [ingredients] = await connection.query(
+                `SELECT ingredient_id, ingredient_name, current_stock, unit
+                FROM ingredients
+                WHERE ingredient_id = ?
+                FOR UPDATE`,
+                [id]
+            );
+
+            if (ingredients.length === 0) {
+                await connection.rollback();
+
+                return res.status(404).json({
+                    message: "Ingredient not found."
+                });
+            }
+
+            const ingredient = ingredients[0];
+            const newStock =
+                Number(ingredient.current_stock) + Number(quantity);
+
+            await connection.query(
+                `UPDATE ingredients
+                SET current_stock = ?
+                WHERE ingredient_id = ?`,
+                [newStock, id]
+            );
+
+            await connection.commit();
+
+            res.status(200).json({
+                message: "Ingredient restocked successfully!",
+                ingredient: ingredient.ingredient_name,
+                quantity_added: Number(quantity),
+                unit: ingredient.unit,
+                new_stock: newStock
+            });
+        } catch (error) {
+            await connection.rollback();
+            throw error;
+        } finally {
+            connection.release();
+        }
+    } catch (error) {
+        console.error("Restock ingredient error:", error.message);
+
+        res.status(500).json({
+            message: "Failed to restock ingredient."
         });
     }
 });
@@ -139,10 +210,8 @@ router.put("/:id", async (req, res) => {
         res.json({
             message: "Ingredient updated successfully!"
         });
-
     } catch (error) {
         console.error("Update ingredient error:", error.message);
-
         res.status(500).json({
             message: "Failed to update ingredient."
         });
@@ -168,10 +237,8 @@ router.delete("/:id", async (req, res) => {
         res.json({
             message: "Ingredient deleted successfully!"
         });
-
     } catch (error) {
         console.error("Delete ingredient error:", error.message);
-
         res.status(500).json({
             message: "Failed to delete ingredient."
         });

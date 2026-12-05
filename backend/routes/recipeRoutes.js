@@ -1,3 +1,4 @@
+
 const express = require("express");
 const router = express.Router();
 const db = require("../config/db");
@@ -70,14 +71,106 @@ router.post("/", async (req, res) => {
     }
 });
 
+// PUT update recipe
+router.put("/:id", async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { food_id, recipe_name } = req.body;
+
+        if (!food_id || !recipe_name || !recipe_name.trim()) {
+            return res.status(400).json({
+                message: "Food ID and recipe name are required."
+            });
+        }
+
+        const [foods] = await db.query(
+            "SELECT food_id FROM food_items WHERE food_id = ?",
+            [food_id]
+        );
+
+        if (foods.length === 0) {
+            return res.status(404).json({
+                message: "Food item not found."
+            });
+        }
+
+        const [result] = await db.query(
+            `UPDATE recipes
+            SET food_id = ?, recipe_name = ?
+            WHERE recipe_id = ?`,
+            [food_id, recipe_name.trim(), id]
+        );
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                message: "Recipe not found."
+            });
+        }
+
+        res.json({
+            message: "Recipe updated successfully!"
+        });
+
+    } catch (error) {
+        console.error("Update recipe error:", error.message);
+
+        res.status(500).json({
+            message: "Failed to update recipe."
+        });
+    }
+});
+
+// DELETE recipe
+router.delete("/:id", async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        const [recipes] = await db.query(
+            "SELECT recipe_id FROM recipes WHERE recipe_id = ?",
+            [id]
+        );
+
+        if (recipes.length === 0) {
+            return res.status(404).json({
+                message: "Recipe not found."
+            });
+        }
+
+        await db.query(
+            "DELETE FROM recipe_ingredients WHERE recipe_id = ?",
+            [id]
+        );
+
+        await db.query(
+            "DELETE FROM recipes WHERE recipe_id = ?",
+            [id]
+        );
+
+        res.json({
+            message: "Recipe deleted successfully!"
+        });
+
+    } catch (error) {
+        console.error("Delete recipe error:", error.message);
+
+        res.status(500).json({
+            message: "Failed to delete recipe."
+        });
+    }
+});
+
 // POST ingredients for a recipe
 router.post("/:id/ingredients", async (req, res) => {
     try {
         const { id } = req.params;
         const { ingredient_id, quantity_required } = req.body;
 
-        if (!ingredient_id || quantity_required === undefined ||
-            quantity_required === null || quantity_required === "") {
+        if (
+            !ingredient_id ||
+            quantity_required === undefined ||
+            quantity_required === null ||
+            quantity_required === ""
+        ) {
             return res.status(400).json({
                 message: "Ingredient ID and required quantity are required."
             });
