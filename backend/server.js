@@ -62,6 +62,12 @@ app.get("/api/test-db", authMiddleware, async (req, res) => {
     }
 });
 
+// Check if JWT_SECRET is available without exposing its value
+console.log(
+    "JWT_SECRET loaded:",
+    Boolean(process.env.JWT_SECRET)
+);
+
 app.listen(PORT, () => {
     console.log(`KusinaTrack server running on port ${PORT}`);
 });
