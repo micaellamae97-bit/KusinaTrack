@@ -14,6 +14,7 @@ const salesRoutes = require("./routes/salesRoutes");
 const expenseRoutes = require("./routes/expenseRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
 const authRoutes = require("./routes/authRoutes");
+const userRoutes = require("./routes/userRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -39,6 +40,7 @@ app.use("/api/preparations", authMiddleware, preparationRoutes);
 app.use("/api/sales", authMiddleware, salesRoutes);
 app.use("/api/expenses", authMiddleware, expenseRoutes);
 app.use("/api/dashboard", authMiddleware, dashboardRoutes);
+app.use("/api/users", authMiddleware, userRoutes);
 
 // Protected database test endpoint
 app.get("/api/test-db", authMiddleware, async (req, res) => {

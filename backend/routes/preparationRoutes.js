@@ -2,9 +2,12 @@
 const express = require("express");
 const router = express.Router();
 const db = require("../config/db");
+const { authorizeRoles } = require("../middleware/authMiddleware");
+
+const inventoryRoles = authorizeRoles("admin", "inventory_staff");
 
 // GET all food preparations
-router.get("/", async (req, res) => {
+router.get("/", inventoryRoles, async (req, res) => {
     try {
         const [preparations] = await db.query(
             `SELECT
@@ -31,7 +34,7 @@ router.get("/", async (req, res) => {
 });
 
 // POST a new food preparation
-router.post("/", async (req, res) => {
+router.post("/", inventoryRoles, async (req, res) => {
     const { food_id, servings_prepared, notes } = req.body;
 
     if (!food_id || !Number.isInteger(servings_prepared) || servings_prepared <= 0) {

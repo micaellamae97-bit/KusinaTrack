@@ -2,9 +2,12 @@
 const express = require("express");
 const router = express.Router();
 const db = require("../config/db");
+const { authorizeRoles } = require("../middleware/authMiddleware");
+
+const adminOnly = authorizeRoles("admin");
 
 // GET all expenses
-router.get("/", async (req, res) => {
+router.get("/", adminOnly, async (req, res) => {
     try {
         const [expenses] = await db.query(
             `SELECT
@@ -29,7 +32,7 @@ router.get("/", async (req, res) => {
 });
 
 // POST a new expense
-router.post("/", async (req, res) => {
+router.post("/", adminOnly, async (req, res) => {
     const { description, amount, expense_date } = req.body;
 
     if (
@@ -73,7 +76,7 @@ router.post("/", async (req, res) => {
 });
 
 // PUT update an expense
-router.put("/:id", async (req, res) => {
+router.put("/:id", adminOnly, async (req, res) => {
     const { description, amount, expense_date } = req.body;
     const { id } = req.params;
 
@@ -122,7 +125,7 @@ router.put("/:id", async (req, res) => {
 });
 
 // DELETE an expense
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", adminOnly, async (req, res) => {
     try {
         const [result] = await db.query(
             "DELETE FROM expenses WHERE expense_id = ?",

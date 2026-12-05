@@ -226,7 +226,11 @@ function Sales() {
                     <p>Record customer orders and monitor sales.</p>
                 </div>
 
-                <button className="save-button" onClick={openSaleModal}>
+                <button
+                    type="button"
+                    className="new-sale-button"
+                    onClick={openSaleModal}
+                >
                     + New Sale
                 </button>
             </div>

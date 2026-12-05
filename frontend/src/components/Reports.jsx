@@ -140,9 +140,13 @@ function Reports() {
 
         link.href = url;
         link.download = `KusinaTrack_Report_${startDate}_to_${endDate}.csv`;
+
+        document.body.appendChild(link);
         link.click();
+        document.body.removeChild(link);
 
         URL.revokeObjectURL(url);
+
         notify("Report exported successfully!");
     };
 
@@ -161,11 +165,12 @@ function Reports() {
                 </div>
 
                 <button
-                    className="save-button"
+                    type="button"
+                    className="export-csv-button"
                     onClick={exportCSV}
                     disabled={loading}
                 >
-                    Export CSV
+                    <span>↓</span> Export CSV
                 </button>
             </div>
 

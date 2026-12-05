@@ -24,7 +24,6 @@ function Recipes() {
     const [toast, setToast] = useState(null);
     const [loading, setLoading] = useState(true);
 
-    // Search, Filter, and Sort
     const [searchTerm, setSearchTerm] = useState("");
     const [foodFilter, setFoodFilter] = useState("all");
     const [sortBy, setSortBy] = useState("name-asc");
@@ -385,28 +384,21 @@ function Recipes() {
             <div className="content-card">
                 <h3>Recipe List</h3>
 
-                {/* Search, Filter, and Sort */}
-                <div
-                    style={{
-                        display: "flex",
-                        flexWrap: "wrap",
-                        gap: "12px",
-                        margin: "18px 0",
-                        alignItems: "center",
-                    }}
-                >
-                    <input
-                        type="text"
-                        placeholder="Search recipe or food item..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        style={{ flex: "2", minWidth: "180px" }}
-                    />
+                <div className="inventory-toolbar">
+                    <div className="inventory-search">
+                        <span className="search-icon">⌕</span>
+                        <input
+                            type="text"
+                            placeholder="Search recipe or food item..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                    </div>
 
                     <select
+                        className="inventory-filter"
                         value={foodFilter}
                         onChange={(e) => setFoodFilter(e.target.value)}
-                        style={{ flex: "1", minWidth: "150px" }}
                     >
                         <option value="all">All Food Items</option>
 
@@ -421,9 +413,9 @@ function Recipes() {
                     </select>
 
                     <select
+                        className="inventory-filter"
                         value={sortBy}
                         onChange={(e) => setSortBy(e.target.value)}
-                        style={{ flex: "1", minWidth: "160px" }}
                     >
                         <option value="name-asc">Recipe Name (A-Z)</option>
                         <option value="name-desc">Recipe Name (Z-A)</option>
@@ -433,21 +425,24 @@ function Recipes() {
 
                     <button
                         type="button"
-                        className="cancel-button"
+                        className="inventory-reset"
                         onClick={resetFilters}
                     >
                         Reset
                     </button>
                 </div>
 
-                <p style={{ marginBottom: "12px", fontSize: "13px" }}>
-                    Showing {filteredRecipes.length} of {recipes.length} recipes
+                <p className="inventory-result-count">
+                    Showing <strong>{filteredRecipes.length}</strong> of{" "}
+                    <strong>{recipes.length}</strong> recipes
                 </p>
 
                 {recipes.length === 0 ? (
                     <p>No recipes found. Add your first recipe above.</p>
                 ) : filteredRecipes.length === 0 ? (
-                    <p>No matching recipes found. Try changing your search or filters.</p>
+                    <p>
+                        No matching recipes found. Try changing your search or filters.
+                    </p>
                 ) : (
                     <table>
                         <thead>

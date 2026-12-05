@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { apiRequest } from "../utils/api";
 
@@ -26,6 +25,11 @@ function FoodItems() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [toast, setToast] = useState(null);
 
+  const [searchTerm, setSearchTerm] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [availabilityFilter, setAvailabilityFilter] = useState("all");
+  const [sortBy, setSortBy] = useState("name-asc");
+
   useEffect(() => {
     fetchFoods();
   }, []);
@@ -49,6 +53,62 @@ function FoodItems() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const filteredFoods = foods
+    .filter((food) => {
+      const matchesSearch = (food.food_name || "")
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase().trim());
+
+      const matchesCategory =
+        categoryFilter === "all" ||
+        food.category === categoryFilter;
+
+      const matchesAvailability =
+        availabilityFilter === "all" ||
+        (availabilityFilter === "available" &&
+          Number(food.is_available) === 1) ||
+        (availabilityFilter === "unavailable" &&
+          Number(food.is_available) === 0);
+
+      return (
+        matchesSearch &&
+        matchesCategory &&
+        matchesAvailability
+      );
+    })
+    .sort((a, b) => {
+      switch (sortBy) {
+        case "name-desc":
+          return b.food_name.localeCompare(a.food_name);
+
+        case "price-asc":
+          return Number(a.selling_price) -
+            Number(b.selling_price);
+
+        case "price-desc":
+          return Number(b.selling_price) -
+            Number(a.selling_price);
+
+        case "stock-asc":
+          return Number(a.prepared_stock) -
+            Number(b.prepared_stock);
+
+        case "stock-desc":
+          return Number(b.prepared_stock) -
+            Number(a.prepared_stock);
+
+        default:
+          return a.food_name.localeCompare(b.food_name);
+      }
+    });
+
+  const resetFilters = () => {
+    setSearchTerm("");
+    setCategoryFilter("all");
+    setAvailabilityFilter("all");
+    setSortBy("name-asc");
   };
 
   const addFood = async (e) => {
@@ -213,8 +273,75 @@ function FoodItems() {
       <div className="content-card">
         <h3>Food Inventory</h3>
 
+        {/* Search, Filter, and Sort */}
+        <div className="inventory-toolbar">
+          <div className="inventory-search">
+            <span className="search-icon">⌕</span>
+            <input
+              type="text"
+              placeholder="Search food items..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+
+          <select
+            className="inventory-filter"
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+          >
+            <option value="all">All Categories</option>
+
+            {FOOD_CATEGORIES.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+
+          <select
+            className="inventory-filter"
+            value={availabilityFilter}
+            onChange={(e) => setAvailabilityFilter(e.target.value)}
+          >
+            <option value="all">All Availability</option>
+            <option value="available">Available</option>
+            <option value="unavailable">Unavailable</option>
+          </select>
+
+          <select
+            className="inventory-filter sort-filter"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+          >
+            <option value="name-asc">Food Name (A-Z)</option>
+            <option value="name-desc">Food Name (Z-A)</option>
+            <option value="price-asc">Price (Low-High)</option>
+            <option value="price-desc">Price (High-Low)</option>
+            <option value="stock-asc">Stock (Low-High)</option>
+            <option value="stock-desc">Stock (High-Low)</option>
+          </select>
+
+          <button
+            type="button"
+            className="inventory-reset"
+            onClick={resetFilters}
+          >
+            Reset
+          </button>
+        </div>
+
+        <p className="inventory-result-count">
+          Showing <strong>{filteredFoods.length}</strong> of{" "}
+          <strong>{foods.length}</strong> food items
+        </p>
+
         {foods.length === 0 ? (
           <p>No food items found.</p>
+        ) : filteredFoods.length === 0 ? (
+          <p>
+            No matching food items found. Try changing your search or filters.
+          </p>
         ) : (
           <table>
             <thead>
@@ -229,7 +356,7 @@ function FoodItems() {
             </thead>
 
             <tbody>
-              {foods.map((food) => (
+              {filteredFoods.map((food) => (
                 <tr key={food.food_id}>
                   <td>{food.food_name}</td>
                   <td>{food.category}</td>
@@ -238,10 +365,14 @@ function FoodItems() {
                   <td>
                     <span
                       className={`ingredient-status ${
-                        food.is_available ? "good" : "low"
+                        Number(food.is_available) === 1
+                          ? "good"
+                          : "low"
                       }`}
                     >
-                      {food.is_available ? "Available" : "Unavailable"}
+                      {Number(food.is_available) === 1
+                        ? "Available"
+                        : "Unavailable"}
                     </span>
                   </td>
                   <td>

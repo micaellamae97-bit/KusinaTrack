@@ -2,9 +2,13 @@
 const express = require("express");
 const router = express.Router();
 const db = require("../config/db");
+const { authorizeRoles } = require("../middleware/authMiddleware");
+
+const allRoles = authorizeRoles("admin", "cashier", "inventory_staff");
+const inventoryRoles = authorizeRoles("admin", "inventory_staff");
 
 // GET all recipes
-router.get("/", async (req, res) => {
+router.get("/", allRoles, async (req, res) => {
     try {
         const [recipes] = await db.query(
             `SELECT
@@ -30,7 +34,7 @@ router.get("/", async (req, res) => {
 });
 
 // POST a new recipe
-router.post("/", async (req, res) => {
+router.post("/", inventoryRoles, async (req, res) => {
     try {
         const { food_id, recipe_name } = req.body;
 
@@ -72,7 +76,7 @@ router.post("/", async (req, res) => {
 });
 
 // PUT update recipe
-router.put("/:id", async (req, res) => {
+router.put("/:id", inventoryRoles, async (req, res) => {
     try {
         const { id } = req.params;
         const { food_id, recipe_name } = req.body;
@@ -121,7 +125,7 @@ router.put("/:id", async (req, res) => {
 });
 
 // DELETE recipe
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", inventoryRoles, async (req, res) => {
     try {
         const { id } = req.params;
 
@@ -160,7 +164,7 @@ router.delete("/:id", async (req, res) => {
 });
 
 // POST ingredients for a recipe
-router.post("/:id/ingredients", async (req, res) => {
+router.post("/:id/ingredients", inventoryRoles, async (req, res) => {
     try {
         const { id } = req.params;
         const { ingredient_id, quantity_required } = req.body;
@@ -228,7 +232,7 @@ router.post("/:id/ingredients", async (req, res) => {
 });
 
 // GET ingredients of a recipe
-router.get("/:id/ingredients", async (req, res) => {
+router.get("/:id/ingredients", allRoles, async (req, res) => {
     try {
         const { id } = req.params;
 
@@ -260,7 +264,7 @@ router.get("/:id/ingredients", async (req, res) => {
 });
 
 // PUT update recipe ingredient
-router.put("/ingredients/:id", async (req, res) => {
+router.put("/ingredients/:id", inventoryRoles, async (req, res) => {
     try {
         const { id } = req.params;
         const { quantity_required } = req.body;
@@ -304,7 +308,7 @@ router.put("/ingredients/:id", async (req, res) => {
 });
 
 // DELETE recipe ingredient
-router.delete("/ingredients/:id", async (req, res) => {
+router.delete("/ingredients/:id", inventoryRoles, async (req, res) => {
     try {
         const { id } = req.params;
 

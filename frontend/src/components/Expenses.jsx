@@ -165,7 +165,7 @@ function Expenses() {
                     <p>Track and manage your business expenses.</p>
                 </div>
 
-                <button className="save-button" onClick={openAddModal}>
+                <button className="new-sale-button" onClick={openAddModal}>
                     + Add Expense
                 </button>
             </div>
@@ -199,8 +199,7 @@ function Expenses() {
                                         <td>#{expense.expense_id}</td>
                                         <td>{expense.description}</td>
                                         <td>
-                                            ₱
-                                            {Number(expense.amount).toFixed(2)}
+                                            ₱{Number(expense.amount).toFixed(2)}
                                         </td>
                                         <td>
                                             {formatDate(expense.expense_date)}

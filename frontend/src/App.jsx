@@ -9,6 +9,7 @@ import FoodPreparation from "./components/FoodPreparation";
 import Sales from "./components/Sales";
 import Expenses from "./components/Expenses";
 import Reports from "./components/Reports";
+import Users from "./components/Users";
 
 import { apiRequest } from "./utils/api";
 
@@ -33,6 +34,44 @@ function App() {
     const [error, setError] = useState("");
     const [activePage, setActivePage] = useState("Dashboard");
 
+    const role = admin?.role || "admin";
+
+    const roleNames = {
+        admin: "Administrator",
+        cashier: "Cashier",
+        inventory_staff: "Inventory Staff",
+    };
+
+    const menuItems = {
+        admin: [
+            "Dashboard",
+            "Food Items",
+            "Ingredients",
+            "Recipes",
+            "Food Preparation",
+            "Sales",
+            "Expenses",
+            "Reports",
+            "User Management",
+        ],
+        cashier: [
+            "Dashboard",
+            "Food Items",
+            "Ingredients",
+            "Recipes",
+            "Sales",
+        ],
+        inventory_staff: [
+            "Dashboard",
+            "Food Items",
+            "Ingredients",
+            "Recipes",
+            "Food Preparation",
+        ],
+    };
+
+    const allowedMenu = menuItems[role] || menuItems.admin;
+
     const handleLogout = () => {
         localStorage.removeItem("kusinatrack_token");
         localStorage.removeItem("kusinatrack_admin");
@@ -46,7 +85,6 @@ function App() {
         setLoading(false);
     };
 
-    // Automatically log out when the API detects an invalid or expired token.
     useEffect(() => {
         const handleSessionExpired = () => {
             handleLogout();
@@ -65,7 +103,6 @@ function App() {
         };
     }, []);
 
-    // Load dashboard data using the shared authenticated API helper.
     useEffect(() => {
         if (!isAuthenticated) {
             setLoading(false);
@@ -106,8 +143,8 @@ function App() {
         };
     }, [isAuthenticated]);
 
-    const handleLogin = (adminData) => {
-        setAdmin(adminData);
+    const handleLogin = (accountData) => {
+        setAdmin(accountData);
         setIsAuthenticated(true);
         setActivePage("Dashboard");
         setError("");
@@ -120,17 +157,6 @@ function App() {
             currency: "PHP",
         });
 
-    const menuItems = [
-        "Dashboard",
-        "Food Items",
-        "Ingredients",
-        "Recipes",
-        "Food Preparation",
-        "Sales",
-        "Expenses",
-        "Reports",
-    ];
-
     if (!isAuthenticated) {
         return <Login onLogin={handleLogin} />;
     }
@@ -141,6 +167,10 @@ function App() {
             Number(ingredient.minimum_stock)
     );
 
+    const currentPage = allowedMenu.includes(activePage)
+        ? activePage
+        : "Dashboard";
+
     return (
         <div className="app">
             <aside className="sidebar">
@@ -149,11 +179,11 @@ function App() {
                 <p className="menu-label">MAIN MENU</p>
 
                 <nav>
-                    {menuItems.map((item) => (
+                    {allowedMenu.map((item) => (
                         <a
                             key={item}
                             href="#"
-                            className={activePage === item ? "active" : ""}
+                            className={currentPage === item ? "active" : ""}
                             onClick={(e) => {
                                 e.preventDefault();
                                 setActivePage(item);
@@ -165,8 +195,8 @@ function App() {
                 </nav>
 
                 <div className="sidebar-bottom">
-                    <p>{admin?.username || "Admin"}</p>
-                    <small>Administrator</small>
+                    <p>{admin?.username || "User"}</p>
+                    <small>{roleNames[role] || "User"}</small>
 
                     <button
                         className="logout-button"
@@ -178,21 +208,23 @@ function App() {
             </aside>
 
             <main className="main-content">
-                {activePage === "Food Items" ? (
+                {currentPage === "Food Items" ? (
                     <FoodItems />
-                ) : activePage === "Ingredients" ? (
+                ) : currentPage === "Ingredients" ? (
                     <Ingredients />
-                ) : activePage === "Recipes" ? (
+                ) : currentPage === "Recipes" ? (
                     <Recipes />
-                ) : activePage === "Food Preparation" ? (
+                ) : currentPage === "Food Preparation" ? (
                     <FoodPreparation />
-                ) : activePage === "Sales" ? (
+                ) : currentPage === "Sales" ? (
                     <Sales />
-                ) : activePage === "Expenses" ? (
+                ) : currentPage === "Expenses" && role === "admin" ? (
                     <Expenses />
-                ) : activePage === "Reports" ? (
+                ) : currentPage === "Reports" && role === "admin" ? (
                     <Reports />
-                ) : activePage === "Dashboard" ? (
+                ) : currentPage === "User Management" && role === "admin" ? (
+    <Users />
+                ) : currentPage === "Dashboard" ? (
                     <>
                         {loading ? (
                             <p>Loading dashboard...</p>
@@ -205,42 +237,53 @@ function App() {
                                         <h2>Dashboard</h2>
                                         <p>
                                             Welcome back,{" "}
-                                            {admin?.username || "Admin"}!
+                                            {admin?.username || "User"}!
                                             Here's what's happening today.
                                         </p>
                                     </div>
 
                                     <div className="admin-profile">
-                                        {admin?.username || "Admin"}
+                                        {admin?.username || "User"}
                                     </div>
                                 </header>
 
                                 <section className="summary-cards">
-                                    <div className="summary-card">
-                                        <p>Total Sales</p>
-                                        <h2>
-                                            {formatMoney(dashboard.sales.total)}
-                                        </h2>
-                                        <span>Today's sales</span>
-                                    </div>
+                                    {(role === "admin" ||
+                                        role === "cashier") && (
+                                        <div className="summary-card">
+                                            <p>Total Sales</p>
+                                            <h2>
+                                                {formatMoney(
+                                                    dashboard.sales.total
+                                                )}
+                                            </h2>
+                                            <span>Today's sales</span>
+                                        </div>
+                                    )}
 
-                                    <div className="summary-card">
-                                        <p>Total Expenses</p>
-                                        <h2>
-                                            {formatMoney(dashboard.expenses.total)}
-                                        </h2>
-                                        <span>Today's expenses</span>
-                                    </div>
+                                    {role === "admin" && (
+                                        <>
+                                            <div className="summary-card">
+                                                <p>Total Expenses</p>
+                                                <h2>
+                                                    {formatMoney(
+                                                        dashboard.expenses.total
+                                                    )}
+                                                </h2>
+                                                <span>Today's expenses</span>
+                                            </div>
 
-                                    <div className="summary-card">
-                                        <p>Estimated Net Profit</p>
-                                        <h2>
-                                            {formatMoney(
-                                                dashboard.estimated_net_profit.total
-                                            )}
-                                        </h2>
-                                        <span>Today's profit</span>
-                                    </div>
+                                            <div className="summary-card">
+                                                <p>Estimated Net Profit</p>
+                                                <h2>
+                                                    {formatMoney(
+                                                        dashboard.estimated_net_profit.total
+                                                    )}
+                                                </h2>
+                                                <span>Today's profit</span>
+                                            </div>
+                                        </>
+                                    )}
 
                                     <div className="summary-card">
                                         <p>Prepared Stock</p>
@@ -260,13 +303,15 @@ function App() {
                                             </p>
                                         </div>
 
-                                        <button
-                                            onClick={() =>
-                                                setActivePage("Ingredients")
-                                            }
-                                        >
-                                            Manage Ingredients
-                                        </button>
+                                        {role !== "cashier" && (
+                                            <button
+                                                onClick={() =>
+                                                    setActivePage("Ingredients")
+                                                }
+                                            >
+                                                Manage Ingredients
+                                            </button>
+                                        )}
                                     </div>
 
                                     {lowStockIngredients.length > 0 ? (
@@ -399,7 +444,7 @@ function App() {
                     </>
                 ) : (
                     <section className="content-card">
-                        <h2>{activePage}</h2>
+                        <h2>{currentPage}</h2>
                         <p>This section will be developed next.</p>
                     </section>
                 )}

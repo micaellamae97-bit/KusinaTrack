@@ -39,13 +39,20 @@ function Login({ onLogin }) {
                 throw new Error(data.message || "Login failed.");
             }
 
+            const account = data.account || data.admin || data.user;
+
+            if (!account || !account.role) {
+                throw new Error("Invalid account information.");
+            }
+
             localStorage.setItem("kusinatrack_token", data.token);
             localStorage.setItem(
                 "kusinatrack_admin",
-                JSON.stringify(data.admin)
+                JSON.stringify(account)
             );
 
-            onLogin(data.admin);
+            onLogin(account);
+
         } catch (error) {
             setError(error.message);
         } finally {

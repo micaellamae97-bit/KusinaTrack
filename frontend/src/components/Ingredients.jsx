@@ -32,7 +32,6 @@ function Ingredients() {
 
     const [toast, setToast] = useState(null);
 
-    // Search, Filter, and Sort
     const [searchTerm, setSearchTerm] = useState("");
     const [statusFilter, setStatusFilter] = useState("all");
     const [unitFilter, setUnitFilter] = useState("all");
@@ -341,29 +340,21 @@ function Ingredients() {
             <div className="content-card">
                 <h3>Ingredient Inventory</h3>
 
-                {/* Search, Filter, and Sort */}
-                <div
-                    className="ingredient-controls"
-                    style={{
-                        display: "flex",
-                        flexWrap: "wrap",
-                        gap: "12px",
-                        margin: "18px 0",
-                        alignItems: "center",
-                    }}
-                >
-                    <input
-                        type="text"
-                        placeholder="Search ingredient..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        style={{ flex: "2", minWidth: "180px" }}
-                    />
+                <div className="inventory-toolbar">
+                    <div className="inventory-search">
+                        <span className="search-icon">⌕</span>
+                        <input
+                            type="text"
+                            placeholder="Search ingredient..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                    </div>
 
                     <select
+                        className="inventory-filter"
                         value={statusFilter}
                         onChange={(e) => setStatusFilter(e.target.value)}
-                        style={{ flex: "1", minWidth: "150px" }}
                     >
                         <option value="all">All Stock Status</option>
                         <option value="good">In Stock</option>
@@ -372,9 +363,9 @@ function Ingredients() {
                     </select>
 
                     <select
+                        className="inventory-filter"
                         value={unitFilter}
                         onChange={(e) => setUnitFilter(e.target.value)}
-                        style={{ flex: "1", minWidth: "130px" }}
                     >
                         <option value="all">All Units</option>
                         {[...new Set(ingredients.map((item) => item.unit))]
@@ -387,9 +378,9 @@ function Ingredients() {
                     </select>
 
                     <select
+                        className="inventory-filter"
                         value={sortBy}
                         onChange={(e) => setSortBy(e.target.value)}
-                        style={{ flex: "1", minWidth: "170px" }}
                     >
                         <option value="name-asc">Name (A-Z)</option>
                         <option value="name-desc">Name (Z-A)</option>
@@ -401,21 +392,24 @@ function Ingredients() {
 
                     <button
                         type="button"
-                        className="cancel-button"
+                        className="inventory-reset"
                         onClick={resetFilters}
                     >
                         Reset
                     </button>
                 </div>
 
-                <p style={{ marginBottom: "12px", fontSize: "13px" }}>
-                    Showing {filteredIngredients.length} of {ingredients.length} ingredients
+                <p className="inventory-result-count">
+                    Showing <strong>{filteredIngredients.length}</strong> of{" "}
+                    <strong>{ingredients.length}</strong> ingredients
                 </p>
 
                 {ingredients.length === 0 ? (
                     <p>No ingredients found.</p>
                 ) : filteredIngredients.length === 0 ? (
-                    <p>No matching ingredients found. Try changing your search or filters.</p>
+                    <p>
+                        No matching ingredients found. Try changing your search or filters.
+                    </p>
                 ) : (
                     <table>
                         <thead>

@@ -2,9 +2,12 @@
 const express = require("express");
 const router = express.Router();
 const db = require("../config/db");
+const { authorizeRoles } = require("../middleware/authMiddleware");
+
+const allRoles = authorizeRoles("admin", "cashier", "inventory_staff");
 
 // GET dashboard summary
-router.get("/", async (req, res) => {
+router.get("/", allRoles, async (req, res) => {
     try {
         // Get sales summary
         const [sales] = await db.query(
