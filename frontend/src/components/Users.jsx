@@ -1,7 +1,9 @@
 
 import { useEffect, useState } from "react";
 
-const API = "https://kusinatrack-production.up.railway.app";
+const API =
+    import.meta.env.VITE_API_URL ||
+    "https://kusinatrack-production.up.railway.app/api";
 
 function Users() {
     const [users, setUsers] = useState([]);
@@ -16,16 +18,18 @@ function Users() {
     const [saving, setSaving] = useState(false);
 
     const request = async (url, options = {}) => {
+        const token = localStorage.getItem("kusinatrack_token");
+
         const response = await fetch(`${API}${url}`, {
             ...options,
             headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${localStorage.getItem("kusinatrack_token")}`,
+                ...(options.body ? { "Content-Type": "application/json" } : {}),
+                Authorization: `Bearer ${token}`,
                 ...options.headers,
             },
         });
 
-        const data = await response.json();
+        const data = await response.json().catch(() => ({}));
 
         if (!response.ok) {
             throw new Error(data.message || "Something went wrong.");
@@ -38,8 +42,10 @@ function Users() {
         try {
             setLoading(true);
             setError("");
+
             const data = await request("/users");
-            setUsers(data);
+
+            setUsers(Array.isArray(data) ? data : []);
         } catch (err) {
             setError(err.message);
         } finally {
@@ -56,6 +62,7 @@ function Users() {
         setUsername("");
         setPassword("");
         setRole("cashier");
+        setError("");
         setModalOpen(true);
     };
 
@@ -64,6 +71,7 @@ function Users() {
         setUsername(user.username);
         setPassword("");
         setRole(user.role);
+        setError("");
         setModalOpen(true);
     };
 
@@ -100,7 +108,10 @@ function Users() {
             setSaving(true);
             setError("");
 
-            const body = { username: username.trim(), role };
+            const body = {
+                username: username.trim(),
+                role,
+            };
 
             if (password) {
                 body.password = password;
@@ -111,12 +122,14 @@ function Users() {
                     method: "PUT",
                     body: JSON.stringify(body),
                 });
+
                 showToast("User updated successfully.");
             } else {
                 await request("/users", {
                     method: "POST",
                     body: JSON.stringify(body),
                 });
+
                 showToast("User created successfully.");
             }
 
@@ -207,6 +220,7 @@ function Users() {
                                 <th>Actions</th>
                             </tr>
                         </thead>
+
                         <tbody>
                             {users.map((user) => (
                                 <tr key={user.user_id}>
@@ -320,6 +334,7 @@ function Users() {
                             <label>
                                 Password {editingUser && "(leave blank to keep current)"}
                             </label>
+
                             <input
                                 type="password"
                                 value={password}
